@@ -1,0 +1,53 @@
+[package]
+name = "wifi-connector"
+version = "0.1.0"
+authors = ["Ebuka Offor <ebuka2264@yahoo.com>"]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "wifi-connector"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+esp-backtrace = { version = "0.19.0", features = [
+    "esp32c3",
+    "panic-handler",
+    "println",
+] }
+esp-bootloader-esp-idf = { version = "0.5.0", features = ["esp32c3"] }
+esp-hal = { version = "=1.0.0-rc.0", features = [ "esp32c3", "unstable" ] }
+esp-println = { version = "0.17.0", features = ["esp32c3", "log-04"] }
+log = { version = "0.4.22" }
+embedded-io = "0.7.1"
+esp-wifi = { version = "0.15.1", features = [
+    "esp32c3",
+    "wifi",
+    "builtin-scheduler"
+] }
+heapless = { version = "0.9.3", default-features = false }
+smoltcp = { version = "0.13.1", default-features = false, features = [
+    "medium-ethernet",
+    "proto-dhcpv4",
+    "proto-ipv4",
+    "socket-dhcpv4",
+    "socket-icmp",
+    "socket-raw",
+    "socket-tcp",
+    "socket-udp",
+] }
+[profile.dev]
+# Rust debug is too slow.
+# For debug builds always builds with some optimization
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1 # LLVM can perform better optimizations using a single thread
+debug = 2
+debug-assertions = false
+incremental = false
+lto = 'fat'
+opt-level = 's'
+overflow-checks = false

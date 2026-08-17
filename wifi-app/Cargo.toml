@@ -1,0 +1,52 @@
+[package]
+edition      = "2024"
+name         = "wifi-app"
+rust-version = "1.88"
+version      = "0.1.0"
+
+[[bin]]
+name = "wifi-app"
+path = "./src/bin/main.rs"
+test = false
+doctest = false
+harness = false
+
+[[bin]]
+name = "connector"
+path = "./src/bin/connector.rs"
+test = false
+doctest = false
+harness = false
+
+[dependencies]
+# ESP32C3 specific crates
+esp-hal = { version = "~1.1.0", features = ["esp32c3", "unstable"] }
+esp-bootloader-esp-idf = { version = "0.5.0", features = ["esp32c3"] }
+critical-section = "1.2.0"
+esp-println = { version = "0.17.0", features = ["esp32c3", "log-04"] }
+log = { version = "0.4.22" }
+esp-alloc = "0.10.0"
+esp-backtrace = { version = "0.19.0", features = ["colors", "esp32c3", "println", "panic-handler"] }
+esp-radio = { version = "0.18.0", features = ["wifi", "esp32c3"] }
+
+
+# Embassy related crates
+embassy-executor = "0.10.0"
+embassy-net = { version = "0.9.0", features = ["dhcpv4", "medium-ethernet", "tcp", "dns"]}
+embassy-time = "0.5.0"
+enumset = { version = "1.0.0", optional = true }
+esp-rtos = { version = "0.3.0", features = ["embassy", "esp-radio", "esp32c3"] }
+reqwless = { version = "0.14.0", default-features = false }
+static_cell = "2.1.0"
+
+# For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
+[profile.dev]
+# The default debug profile is too slow and too big for resource-constrained devices.
+# Always build with some optimizations enabled.
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1     # LLVM can perform better optimizations using a single thread
+debug         = 2     # prefer slower builds but better debugging experience
+lto           = 'fat'
+opt-level     = 's'
